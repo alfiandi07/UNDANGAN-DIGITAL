@@ -5,7 +5,7 @@ import type { Template, DataTemplateInput } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import TemplateModalForm from "../components/template/TemplateModalForm";
 import { sanitizeUrl } from "../utils/sanitizeUrl";
-import "./ProdukPage.css";
+import "../styles/ProdukPage.css";
 
 export default function ProdukPage() {
   const { user } = useAuth();
