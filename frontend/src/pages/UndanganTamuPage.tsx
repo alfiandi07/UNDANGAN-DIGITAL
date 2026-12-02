@@ -30,6 +30,7 @@ export default function UndanganTamuPage({ isDemo = false }: UndanganTamuPagePro
   const [isOpen, setIsOpen] = useState(false);
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   // Countdown State
   const [timeLeft, setTimeLeft] = useState<{
@@ -113,6 +114,70 @@ export default function UndanganTamuPage({ isDemo = false }: UndanganTamuPagePro
 
     return () => clearInterval(interval);
   }, [invitation]);
+
+  function sendDataToIframe() {
+    if (!iframeRef.current?.contentWindow || !invitation) return;
+    iframeRef.current.contentWindow.postMessage(
+      {
+        type: "ASM_INVITATION_DATA",
+        payload: {
+          slug: invitation.slug,
+          guest_name: guestParam,
+          template_title: invitation.template_title,
+          package_type: invitation.package_type,
+          event_details: invitation.event_details,
+          rsvps,
+        },
+      },
+      "*"
+    );
+  }
+
+  // Sinkronisasi RSVP dari dalam template ZIP (iframe sandbox) ke Backend API
+  useEffect(() => {
+    function handleIframeMessage(event: MessageEvent) {
+      if (!iframeRef.current || event.source !== iframeRef.current.contentWindow) return;
+      if (event.data?.type === "ASM_REQUEST_DATA") {
+        sendDataToIframe();
+        return;
+      }
+      if (event.data?.type === "ASM_SUBMIT_RSVP" && slug && !isDemoMode) {
+        const payload = event.data.payload ?? {};
+        const guestName = String(payload.guest_name || "").trim();
+        const message = String(payload.message || "").trim();
+        if (!guestName || !message) return;
+
+        api
+          .kirimRsvp(slug, {
+            guest_name: guestName,
+            attendance: payload.attendance || "hadir",
+            pax: Number(payload.pax) || 1,
+            message,
+          })
+          .then((res) => {
+            const updated = [res.rsvp, ...rsvps];
+            setRsvps(updated);
+            iframeRef.current?.contentWindow?.postMessage(
+              { type: "ASM_RSVP_UPDATED", success: true, rsvps: updated },
+              "*"
+            );
+          })
+          .catch((err) => {
+            iframeRef.current?.contentWindow?.postMessage(
+              {
+                type: "ASM_RSVP_UPDATED",
+                success: false,
+                error: err instanceof Error ? err.message : "Gagal mengirim RSVP",
+              },
+              "*"
+            );
+          });
+      }
+    }
+
+    window.addEventListener("message", handleIframeMessage);
+    return () => window.removeEventListener("message", handleIframeMessage);
+  }, [invitation, rsvps, slug, guestParam, isDemoMode]);
 
   function handleBukaUndangan() {
     setIsOpen(true);
@@ -290,6 +355,29 @@ export default function UndanganTamuPage({ isDemo = false }: UndanganTamuPagePro
             Platform Katalog & Generator Undangan Digital &bull; <Link to="/">asm.invitation</Link>
           </div>
         </div>
+      </div>
+    );
+  }
+
+  // 4. Custom ZIP Template Renderer (Jika template berasal dari upload .ZIP Admin)
+  const customZipUrl =
+    !isDemoMode &&
+    invitation.template_demo_url?.startsWith("/templates/") &&
+    sanitizeUrl(invitation.template_demo_url) !== "#"
+      ? sanitizeUrl(invitation.template_demo_url)
+      : "";
+
+  if (customZipUrl) {
+    return (
+      <div className="w-full min-h-[100dvh] bg-black">
+        <iframe
+          ref={iframeRef}
+          src={customZipUrl}
+          title={invitation.template_title || "Undangan Digital"}
+          sandbox="allow-scripts allow-popups allow-forms"
+          className="w-full h-[100dvh] border-0 block"
+          onLoad={sendDataToIframe}
+        />
       </div>
     );
   }

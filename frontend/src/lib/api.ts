@@ -367,6 +367,7 @@ export type Invitation = {
   is_expired?: boolean;
   created_at?: string;
   template_title?: string;
+  template_demo_url?: string;
   buyer_name?: string;
 };
 

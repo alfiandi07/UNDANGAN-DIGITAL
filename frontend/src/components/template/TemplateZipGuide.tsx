@@ -30,6 +30,25 @@ export default function TemplateZipGuide() {
         <p className="zip-guide-hint">
           * <strong>Penting:</strong> Path berkas di dalam <code>index.html</code> wajib relatif, contoh: <code>./style.css</code> atau <code>assets/bg.jpg</code> (jangan diawali garis miring <code>/</code>).
         </p>
+        <p className="zip-guide-hint mt-2">
+          * <strong>Integrasi Data Customer Otomatis:</strong> Tambahkan atribut <code>data-asm="..."</code> di elemen HTML (misal <code>data-asm="mempelai.pria.nama"</code>, <code>data-asm="akad.tanggal"</code>, <code>data-asm="guest_name"</code>) dan sisipkan skrip bridge di bawah sebelum <code>&lt;/body&gt;</code>:
+        </p>
+        <pre className="zip-guide-pre mt-1.5">
+{`<script>
+window.addEventListener("message", (e) => {
+  if (e.data?.type !== "ASM_INVITATION_DATA") return;
+  const d = e.data.payload;
+  const getVal = (obj, path) => path.split(".").reduce((o, k) => o?.[k], obj);
+  document.querySelectorAll("[data-asm]").forEach((el) => {
+    const key = el.getAttribute("data-asm");
+    const val = key === "guest_name" ? d.guest_name : getVal(d.event_details, key);
+    if (val) el.textContent = val;
+  });
+  window.ASM_DATA = d;
+});
+window.parent.postMessage({ type: "ASM_REQUEST_DATA" }, "*");
+</script>`}
+        </pre>
       </div>
     </details>
   );

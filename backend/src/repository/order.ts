@@ -120,7 +120,7 @@ export async function cariInvitationByOrderId(orderId: string): Promise<Invitati
 
 export async function cariInvitationBySlug(slug: string): Promise<Invitation | null> {
   const [rows] = await pool.execute<BarisInvitation[]>(
-    `SELECT i.*, t.title as template_title, o.buyer_name, o.buyer_email
+    `SELECT i.*, t.title as template_title, t.demo_url as template_demo_url, o.buyer_name, o.buyer_email
      FROM invitations i
      JOIN templates t ON i.template_id = t.id
      JOIN orders o ON i.order_id = o.order_id
