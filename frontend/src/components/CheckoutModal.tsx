@@ -16,6 +16,7 @@ import * as api from "../lib/api";
 import type { Template, CreateOrderResponse, PackageType } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import { formatRupiah, sanitizeSlug } from "../utils/format";
+import { sanitizeUrl } from "../utils/sanitizeUrl";
 import "../styles/CheckoutModal.css";
 
 interface CheckoutModalProps {
@@ -217,7 +218,7 @@ export default function CheckoutModal({ template, onClose }: CheckoutModalProps)
                       : ""
                   }`}
                 >
-                  <span className="checkout-slug-prefix">undang_an.digital/</span>
+                  <span className="checkout-slug-prefix">asminvitation.my.id/</span>
                   <input
                     type="text"
                     placeholder="contoh: dimas-dinda"
@@ -451,7 +452,7 @@ export default function CheckoutModal({ template, onClose }: CheckoutModalProps)
                 <div className="checkout-summary-row">
                   <span>Tautan:</span>
                   <strong className="checkout-summary-code--link">
-                    undang_an.digital/{createdOrderData.invitation.slug}
+                    asminvitation.my.id/{createdOrderData.invitation.slug}
                   </strong>
                 </div>
                 <div className="checkout-summary-row">
@@ -467,21 +468,49 @@ export default function CheckoutModal({ template, onClose }: CheckoutModalProps)
               </div>
 
               {createdOrderData.order.payment_status !== "paid" ? (
-                <button
-                  type="button"
-                  disabled={paySimulating}
-                  onClick={handleBayarSimulasi}
-                  className="checkout-btn-pay"
-                >
-                  <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                  </svg>
-                  <span>
-                    {paySimulating
-                      ? "Memproses Aktivasi..."
-                      : "Bayar Sekarang (Simulasi Midtrans Lunas)"}
-                  </span>
-                </button>
+                user?.peran === "admin" ? (
+                  <button
+                    type="button"
+                    disabled={paySimulating}
+                    onClick={handleBayarSimulasi}
+                    className="checkout-btn-pay"
+                  >
+                    <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    <span>
+                      {paySimulating
+                        ? "Memproses Aktivasi..."
+                        : "Aktifkan Pesanan (Simulasi Admin)"}
+                    </span>
+                  </button>
+                ) : !createdOrderData.snap_token.startsWith("SNAP-SIM-") &&
+                  createdOrderData.redirect_url ? (
+                  <a
+                    href={sanitizeUrl(createdOrderData.redirect_url)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="checkout-btn-pay checkout-btn-pay--link"
+                  >
+                    <span>Lanjutkan Pembayaran Midtrans →</span>
+                  </a>
+                ) : (
+                  <div className="space-y-2.5 text-center">
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      Pembayaran otomatis sedang dalam mode konfirmasi manual. Silakan konfirmasi pesanan <strong>{createdOrderData.order.order_id}</strong> ke Admin untuk aktivasi instan, lalu login ke Dashboard untuk mulai mengisi data undangan.
+                    </p>
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(
+                        `Halo Admin asm.invitation, saya sudah memesan undangan dengan Order ID: ${createdOrderData.order.order_id} (Tautan: ${createdOrderData.invitation.slug}, Total: ${formatRupiah(createdOrderData.order.gross_amount)}). Mohon dibantu info pembayarannya.`
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="checkout-btn-pay checkout-btn-pay--link"
+                    >
+                      <span>Konfirmasi Pembayaran via WhatsApp</span>
+                    </a>
+                  </div>
+                )
               ) : (
                 <a
                   href={`/${createdOrderData.invitation.slug}`}

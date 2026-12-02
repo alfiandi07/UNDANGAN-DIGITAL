@@ -162,8 +162,8 @@ export async function checkSlug(req: Request, res: Response) {
       slug,
       available,
       message: available
-        ? `Tautan undang_an.digital/${slug} tersedia!`
-        : `Tautan undang_an.digital/${slug} sudah digunakan oleh pengantin lain.`,
+        ? `Tautan asminvitation.my.id/${slug} tersedia!`
+        : `Tautan asminvitation.my.id/${slug} sudah digunakan oleh pengantin lain.`,
     });
   } catch (err) {
     res.status(500).json({ error: "Gagal memeriksa ketersediaan tautan" });

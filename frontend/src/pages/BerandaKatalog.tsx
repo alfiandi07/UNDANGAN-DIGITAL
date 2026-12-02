@@ -485,7 +485,7 @@ export default function BerandaKatalog() {
       ======================================================== */}
       <footer className="katalog-footer">
         <p>
-          &copy; {new Date().getFullYear()} asm.invitation (undang_an.digital).
+          &copy; {new Date().getFullYear()} asm.invitation (asminvitation.my.id).
           Dibuat dengan cinta untuk hari istimewamu.
         </p>
       </footer>

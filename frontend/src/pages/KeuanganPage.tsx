@@ -27,7 +27,9 @@ export default function KeuanganPage() {
       const data = await api.ambilLaporanFinansial();
       setSummary(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memuat laporan keuangan");
+      setError(
+        err instanceof Error ? err.message : "Gagal memuat laporan keuangan",
+      );
     } finally {
       setLoading(false);
     }
@@ -68,7 +70,12 @@ export default function KeuanganPage() {
   }
 
   async function handleCleanupManual() {
-    if (!confirm("Jalankan pembersihan foto untuk seluruh undangan yang telah kedaluwarsa?")) return;
+    if (
+      !confirm(
+        "Jalankan pembersihan foto untuk seluruh undangan yang telah kedaluwarsa?",
+      )
+    )
+      return;
     setCleaning(true);
     setCleanupResult(null);
     try {
@@ -76,7 +83,9 @@ export default function KeuanganPage() {
       setCleanupResult(res.message);
       setTimeout(() => setCleanupResult(null), 5000);
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Gagal menjalankan pembersihan");
+      alert(
+        err instanceof Error ? err.message : "Gagal menjalankan pembersihan",
+      );
     } finally {
       setCleaning(false);
     }
@@ -94,7 +103,11 @@ export default function KeuanganPage() {
     if (!tanggalStr) return "-";
     try {
       const d = new Date(tanggalStr);
-      return d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+      return d.toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
     } catch {
       return tanggalStr;
     }
@@ -104,12 +117,24 @@ export default function KeuanganPage() {
     return (
       <div className="bg-rose-50 p-6 rounded-2xl border border-rose-200 text-rose-700 text-center max-w-md mx-auto my-12 space-y-2">
         <div className="w-10 h-10 mx-auto rounded-full bg-rose-100 flex items-center justify-center text-rose-600">
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          <svg
+            className="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={1.8}
+              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+            />
           </svg>
         </div>
         <h3 className="font-bold text-base font-serif">Akses Terbatas</h3>
-        <p className="text-xs text-rose-600">Laporan finansial studio hanya dapat diakses oleh Admin Tim Inti.</p>
+        <p className="text-xs text-rose-600">
+          Laporan finansial studio hanya dapat diakses oleh Admin Tim Inti.
+        </p>
       </div>
     );
   }
@@ -120,13 +145,14 @@ export default function KeuanganPage() {
       <div className="bg-white p-6 rounded-2xl shadow-xs border border-[#DCD7CA] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <span className="text-[10px] font-bold uppercase text-[#82622B] tracking-wider">
-            PRD MODUL E: STUDIO KOLEKTIF 3 ORANG
+            STUDIO KOLEKTIF 3 ORANG
           </span>
           <h2 className="text-xl sm:text-2xl font-bold font-serif text-slate-900 tracking-tight mt-0.5">
             Laporan Finansial &amp; Bagi Hasil
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
-            Kalkulator otomatis bagi hasil bersih (*Net Profit*) untuk 3 anggota tim inti setelah dikurangi biaya operasional.
+            Kalkulator otomatis bagi hasil bersih (*Net Profit*) untuk 3 anggota
+            tim inti setelah dikurangi biaya operasional.
           </p>
         </div>
 
@@ -136,17 +162,41 @@ export default function KeuanganPage() {
           className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#2D3E2F] hover:bg-[#1E2B20] text-white rounded-xl text-xs font-semibold transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
           title="Menghapus foto undangan yang lewat masa tenggang"
         >
-          <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          <svg
+            className="w-3.5 h-3.5 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+            />
           </svg>
-          <span>{cleaning ? "Membersihkan Server..." : "Auto-Cleanup Server (FR-E3)"}</span>
+          <span>
+            {cleaning
+              ? "Membersihkan Server..."
+              : "Auto-Cleanup Server (FR-E3)"}
+          </span>
         </button>
       </div>
 
       {cleanupResult && (
         <div className="bg-emerald-50 text-emerald-800 p-4 rounded-xl text-xs font-medium border border-emerald-200 flex items-center gap-2">
-          <svg className="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+          <svg
+            className="w-4 h-4 text-emerald-600 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2.5}
+              d="M5 13l4 4L19 7"
+            />
           </svg>
           <span>{cleanupResult}</span>
         </div>
@@ -154,8 +204,18 @@ export default function KeuanganPage() {
 
       {error && (
         <div className="bg-rose-50 text-rose-700 p-4 rounded-xl text-xs font-medium border border-rose-200 flex items-center gap-2">
-          <svg className="w-4 h-4 text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          <svg
+            className="w-4 h-4 text-rose-500 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+            />
           </svg>
           <span>{error}</span>
         </div>
@@ -179,8 +239,18 @@ export default function KeuanganPage() {
                 {formatRupiah(summary.total_omset)}
               </p>
               <p className="text-[10px] text-emerald-700 font-semibold flex items-center gap-1">
-                <svg className="w-3 h-3 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                <svg
+                  className="w-3 h-3 text-emerald-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2.5}
+                    d="M5 13l4 4L19 7"
+                  />
                 </svg>
                 <span>{summary.total_orders_paid} Pesanan Terbayar</span>
               </p>
@@ -233,7 +303,9 @@ export default function KeuanganPage() {
                 Bagi Hasil Tim Bertiga (Studio Kolektif)
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Rumus PRD: <code>Net Profit = Omset - (Biaya VPS &amp; Domain + Kas)</code>, kemudian dibagi rata 3 orang.
+                Rumus PRD:{" "}
+                <code>Net Profit = Omset - (Biaya VPS &amp; Domain + Kas)</code>
+                , kemudian dibagi rata 3 orang.
               </p>
             </div>
 
@@ -248,8 +320,12 @@ export default function KeuanganPage() {
                       #{idx + 1}
                     </div>
                     <div>
-                      <h4 className="font-semibold text-slate-900 text-sm">{member.name}</h4>
-                      <p className="text-[11px] text-slate-400">{member.role}</p>
+                      <h4 className="font-semibold text-slate-900 text-sm">
+                        {member.name}
+                      </h4>
+                      <p className="text-[11px] text-slate-400">
+                        {member.role}
+                      </p>
                     </div>
                   </div>
 
@@ -273,10 +349,14 @@ export default function KeuanganPage() {
               <h3 className="font-serif text-base font-bold text-slate-900 tracking-tight">
                 Catat Biaya Operasional
               </h3>
-              <form onSubmit={handleTambahBiaya} className="space-y-3.5 text-xs">
+              <form
+                onSubmit={handleTambahBiaya}
+                className="space-y-3.5 text-xs"
+              >
                 <div>
                   <label className="block font-medium text-slate-700 mb-1">
-                    Nama Pengeluaran <span className="text-rose-500 font-semibold">*</span>
+                    Nama Pengeluaran{" "}
+                    <span className="text-rose-500 font-semibold">*</span>
                   </label>
                   <input
                     type="text"
@@ -290,7 +370,8 @@ export default function KeuanganPage() {
 
                 <div>
                   <label className="block font-medium text-slate-700 mb-1">
-                    Nominal Biaya (Rp) <span className="text-rose-500 font-semibold">*</span>
+                    Nominal Biaya (Rp){" "}
+                    <span className="text-rose-500 font-semibold">*</span>
                   </label>
                   <input
                     type="number"
@@ -298,7 +379,9 @@ export default function KeuanganPage() {
                     min={1}
                     value={nominalBiaya}
                     onChange={(e) =>
-                      setNominalBiaya(e.target.value ? Number(e.target.value) : "")
+                      setNominalBiaya(
+                        e.target.value ? Number(e.target.value) : "",
+                      )
                     }
                     placeholder="Contoh: 150000"
                     className="w-full px-3.5 py-2.5 border border-[#DCD7CA] rounded-xl focus:ring-2 focus:ring-[#2D3E2F]/15 focus:border-[#2D3E2F] outline-none text-xs text-slate-900 bg-white transition-all placeholder:text-slate-400"
@@ -341,7 +424,10 @@ export default function KeuanganPage() {
                     </thead>
                     <tbody className="divide-y divide-[#DCD7CA]/60">
                       {summary.expenses.map((exp) => (
-                        <tr key={exp.id} className="hover:bg-[#FBF9F5] transition-colors">
+                        <tr
+                          key={exp.id}
+                          className="hover:bg-[#FBF9F5] transition-colors"
+                        >
                           <td className="px-5 py-4 font-mono font-semibold text-slate-800">
                             {exp.period_month}
                           </td>
@@ -356,12 +442,24 @@ export default function KeuanganPage() {
                           </td>
                           <td className="px-5 py-4 text-center">
                             <button
-                              onClick={() => handleHapusBiaya(exp.id, exp.expense_name)}
+                              onClick={() =>
+                                handleHapusBiaya(exp.id, exp.expense_name)
+                              }
                               className="p-1.5 rounded-lg text-rose-600 hover:text-rose-800 hover:bg-rose-50 transition-colors cursor-pointer"
                               title="Hapus pengeluaran ini"
                             >
-                              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                              <svg
+                                className="w-3.5 h-3.5"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={1.8}
+                                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                />
                               </svg>
                             </button>
                           </td>
